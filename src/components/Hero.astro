@@ -1,0 +1,66 @@
+---
+interface Props {
+  name?: string;
+  title?: string;
+  subtitle?: string;
+  avatarUrl?: string;
+}
+
+const {
+  name = "Abdul Basit",
+  title = "I write real code — with AI as a tool, not a replacement",
+  subtitle = "Turning Ideas Into Real Software With AI & Code",
+  avatarUrl = "/images/profile.jpg"
+} = Astro.props;
+---
+
+<section class="min-h-screen relative overflow-hidden bg-[#0b0c10] flex flex-col items-center justify-center px-6">
+  <!-- Gradient background -->
+  <div class="absolute inset-0 bg-gradient-to-br from-[#0b0c10] to-[#111417] z-0" />
+  <div class="absolute inset-0 bg-gradient-to-r from-[#06b6d4]/10 via-[#7c3aed]/10 to-[#06b6d4]/10 z-0" />
+
+  <!-- Subtle animated background elements -->
+  <div class="absolute inset-0 pointer-events-none z-0">
+    <div class="absolute top-[-10%] left-[-10%] w-96 h-96 bg-[#66fcf1]/10 rounded-full blur-[120px] animate-pulse" style="animation-delay: -1s" />
+    <div class="absolute bottom-[-10%] right-[-10%] w-96 h-96 bg-[#7c3aed]/10 rounded-full blur-[120px] animate-pulse" style="animation-delay: -2s" />
+  </div>
+
+  <!-- Hero content -->
+  <div class="relative z-10 max-w-2xl text-center px-6">
+    <!-- Avatar -->
+    <div class="flex justify-center mb-8">
+      <img
+        src={avatarUrl}
+        alt="Abdul Basit"
+        class="w-56 h-56 md:w-64 md:h-64 rounded-full shadow-glow object-cover border border-[#1f2833]"
+        loading="eager"
+      />
+    </div>
+
+    <!-- Title -->
+    <h1 class="text-5xl md:text-6xl font-bold text-gradient mb-4 fade-in">
+      {title}
+    </h1>
+
+    <!-- Subtitle -->
+    <p class="text-xl md:text-2xl text-[#66fcf1] mb-10 fade-in">
+      {subtitle}
+    </p>
+
+    <!-- CTA Buttons -->
+    <div class="flex flex-col sm:flex-row justify-center gap-4 fade-in">
+      <a
+        href="#projects"
+        class="px-8 py-3 bg-[#06b6d4] text-[#0b0c10] font-medium rounded-lg hover:bg-[#0891b2] transition-colors shadow-glow"
+      >
+        View Projects
+      </a>
+      <a
+        href="#contact"
+        class="px-8 py-3 border border-[#1f2833] text-[#66fcf1] font-medium rounded-lg hover:bg-[#111417] hover:border-[#66fcf1] transition-colors"
+      >
+        Contact
+      </a>
+    </div>
+  </div>
+</section>
