@@ -1,0 +1,168 @@
+---
+import ProjectCard from './ProjectCard.astro';
+
+const projects = [
+  {
+    title: "AI Code Review Agent",
+    description: "A mid-level AI-powered workflow tool that automates code reviews by analyzing pull requests, detecting bugs, suggesting improvements, and generating review summaries. Built with a multi-agent architecture using Claude Code SDK.",
+    tags: ["TypeScript", "Node.js", "Claude API", "GitHub Actions", "AST Parsing"],
+    github: "https://github.com/AbdulBasir-j/ai-code-review-agent",
+    featured: true,
+    aiPowered: true
+  },
+  {
+    title: "Portfolio Website",
+    description: "This very portfolio — built with Astro, Tailwind CSS, and modern animations. Demonstrates AI-assisted development from design to deployment.",
+    tags: ["Astro", "Tailwind CSS", "TypeScript", "Vite"],
+    github: "https://github.com/AbdulBasir-j/portfolio",
+    featured: false,
+    aiPowered: true
+  },
+  {
+    title: "CLI Productivity Toolkit",
+    description: "A collection of AI-enhanced command-line tools for developers: smart commit messages, automated PR descriptions, code snippet generator, and project scaffolding.",
+    tags: ["Rust", "CLI", "OpenAI API", "Shell"],
+    github: "https://github.com/AbdulBasir-j/cli-toolkit",
+    featured: false,
+    aiPowered: true
+  },
+  {
+    title: "Real-time Collaborative Editor",
+    description: "A collaborative code editor with AI-powered suggestions, real-time sync via WebRTC, and intelligent conflict resolution. Built as a learning project for distributed systems.",
+    tags: ["React", "WebRTC", "Yjs", "TypeScript", "Node.js"],
+    github: "https://github.com/AbdulBasir-j/collab-editor",
+    featured: false,
+    aiPowered: true
+  }
+];
+
+const aiWorkflowProject = {
+  title: "AI Code Review Agent",
+  description: "A mid-level AI-powered workflow tool that automates code reviews by analyzing pull requests, detecting bugs, suggesting improvements, and generating review summaries. Built with a multi-agent architecture using Claude Code SDK.",
+  summary: "An intelligent, multi-agent code review system that integrates directly into your GitHub workflow. This project demonstrates advanced AI-powered development practices.",
+  architecture: [
+    "Context Agent - Fetches PR diff, analyzes repository structure, understands codebase conventions",
+    "Bug Hunter Agent - Scans for correctness issues, security vulnerabilities, logic errors",
+    "Style Agent - Checks formatting, naming conventions, architectural patterns",
+    "Performance Agent - Identifies inefficiencies, N+1 queries, memory leaks",
+    "Synthesizer Agent - Combines findings, prioritizes, generates human-readable summary"
+  ],
+  features: [
+    "GitHub Action Integration - Runs automatically on PR open/update",
+    "Incremental Analysis - Only reviews changed files for speed",
+    "Custom Rules - Configure via .ai-review.yml in your repo",
+    "Learning Mode - Adapts to your team's patterns over time",
+    "Cost Control - Token budgeting with smart context window management"
+  ],
+  techStack: [
+    "Core: TypeScript, Node.js 20+",
+    "AI: Anthropic Claude API (Opus/Sonnet/Haiku)",
+    "Parsing: TypeScript AST, Babel for multi-language support",
+    "CI/CD: GitHub Actions, Docker",
+    "Testing: Vitest, integration tests with real PRs"
+  ],
+  workflow: [
+    "Architecture designed with Claude Code planning",
+    "Agents implemented with iterative AI pair programming",
+    "Tests generated and refined via AI",
+    "Documentation written with AI assistance",
+    "CI/CD pipeline configured automatically"
+  ],
+  tags: ["TypeScript", "Node.js", "Claude API", "GitHub Actions", "AST Parsing", "Multi-Agent"],
+  github: "https://github.com/AbdulBasir-j/ai-code-review-agent",
+  featured: true,
+  aiPowered: true
+};
+---
+
+<section id="projects" class="py-24 px-6 bg-primary">
+  <div class="max-w-7xl mx-auto">
+    <!-- Section header -->
+    <div class="text-center mb-20 fade-in">
+      <h2 class="text-4xl md:text-5xl font-bold text-gradient mb-6">Featured Projects</h2>
+      <p class="text-gray-400 text-lg max-w-2xl mx-auto">Real projects built with AI-assisted development — from concept to deployment</p>
+    </div>
+
+    <!-- Featured Project Detail -->
+    <article id="ai-workflow-project" class="mb-20 glass rounded-2xl p-8 md:p-12 fade-in">
+      <div class="flex items-center gap-3 mb-6">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 bg-[#06b6d4]/20 text-[#66fcf1] text-xs font-medium rounded-full border border-[#06b6d4]/30">
+          <span class="w-1.5 h-1.5 bg-[#66fcf1] rounded-full animate-pulse"></span>
+          AI-Powered Workflow Project
+        </span>
+        <span class="px-3 py-1 bg-[#7c3aed]/20 text-purple-300 text-xs font-medium rounded-full border border-[#7c3aed]/30">Featured</span>
+      </div>
+
+      <h3 class="text-3xl md:text-4xl font-bold mb-6 text-white">{aiWorkflowProject.title}</h3>
+      <p class="text-gray-300 text-lg mb-8 leading-relaxed">{aiWorkflowProject.summary}</p>
+
+      <!-- Architecture -->
+      <div class="mb-8">
+        <h4 class="text-xl font-bold text-[#66fcf1] mb-4">Architecture</h4>
+        <ol class="list-decimal pl-6 text-gray-400 space-y-2">
+          {aiWorkflowProject.architecture.map(item => (
+            <li>{item}</li>
+          ))}
+        </ol>
+      </div>
+
+      <!-- Key Features -->
+      <div class="mb-8">
+        <h4 class="text-xl font-bold text-[#66fcf1] mb-4">Key Features</h4>
+        <ul class="list-disc pl-6 text-gray-400 space-y-2">
+          {aiWorkflowProject.features.map(item => (
+            <li>{item}</li>
+          ))}
+        </ul>
+      </div>
+
+      <!-- Tech Stack -->
+      <div class="mb-8">
+        <h4 class="text-xl font-bold text-[#66fcf1] mb-4">Tech Stack</h4>
+        <ul class="list-disc pl-6 text-gray-400 space-y-2">
+          {aiWorkflowProject.techStack.map(item => (
+            <li>{item}</li>
+          ))}
+        </ul>
+      </div>
+
+      <!-- AI Workflow -->
+      <div class="mb-8">
+        <h4 class="text-xl font-bold text-[#66fcf1] mb-4">AI-Powered Workflow</h4>
+        <ul class="list-disc pl-6 text-gray-400 space-y-2">
+          {aiWorkflowProject.workflow.map(item => (
+            <li>{item}</li>
+          ))}
+        </ul>
+      </div>
+
+      <!-- Tags -->
+      <div class="flex flex-wrap gap-2 mb-8">
+        {aiWorkflowProject.tags.map(tag => (
+          <span class="px-3 py-1 bg-[#111417] rounded-lg text-sm text-gray-300 border border-[#1f2833]">{tag}</span>
+        ))}
+      </div>
+
+      <!-- Links -->
+      <div class="flex flex-wrap gap-4">
+        <a href={aiWorkflowProject.github} target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-6 py-3 bg-[#06b6d4] text-white font-medium rounded-lg hover:bg-[#0596c2] transition-colors shadow-glow">
+          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0112 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/></svg>
+          View on GitHub
+        </a>
+      </div>
+    </article>
+
+    <!-- Other Projects Grid -->
+    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+      {projects.filter(p => !p.featured).map((project) => (
+        <ProjectCard
+          title={project.title}
+          description={project.description}
+          tags={project.tags}
+          github={project.github}
+          aiPowered={project.aiPowered}
+        />
+      ))}
+    </div>
+  </div>
+</section>

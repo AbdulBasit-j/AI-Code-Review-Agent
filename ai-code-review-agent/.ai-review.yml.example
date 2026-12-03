@@ -1,0 +1,32 @@
+# AI Code Review Configuration
+# Copy this to .ai-review.yml and fill in your values
+# Or set via environment variables (see README)
+
+github:
+  token: ${GITHUB_TOKEN}           # GitHub token with repo:read, pull_requests:write
+  owner: ${GITHUB_OWNER}           # Repository owner (user or org)
+  repo: ${GITHUB_REPO}             # Repository name
+
+anthropic:
+  apiKey: ${ANTHROPIC_API_KEY}     # Anthropic API key
+  model: claude-sonnet-4           # Model: claude-opus-4, claude-sonnet-4, claude-haiku-3-5
+  maxTokens: 4096                  # Max tokens per agent call
+
+review:
+  maxFilesPerRun: 20               # Max files to review per PR
+  maxTokensPerFile: 8000           # Max tokens per file (truncates if larger)
+  enableLearning: false            # Enable learning mode (stores patterns)
+  customRulesPath: .ai-review-rules.yml  # Path to custom rules file
+
+agents:
+  context:
+    enabled: true                  # Analyze repo structure & conventions
+  bugHunter:
+    enabled: true                  # Find bugs & security issues
+    severity: medium               # Min severity: low, medium, high
+  style:
+    enabled: true                  # Enforce style & conventions
+  performance:
+    enabled: true                  # Find performance issues
+  synthesizer:
+    enabled: true                  # Deduplicate & summarize findings

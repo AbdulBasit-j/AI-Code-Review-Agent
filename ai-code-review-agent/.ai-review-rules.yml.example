@@ -1,0 +1,116 @@
+# Custom Rules for AI Code Review
+# Copy to .ai-review-rules.yml and customize
+
+rules:
+  # Security Rules
+  - id: no-sql-concatenation
+    name: "No SQL String Concatenation"
+    pattern: "(SELECT|INSERT|UPDATE|DELETE).*\\+.*\\$\\{"
+    languages: ["typescript", "javascript", "python", "go"]
+    severity: critical
+    category: security
+    message: "Potential SQL injection - use parameterized queries instead of string concatenation"
+    suggestion: "Use prepared statements or query builders with parameter binding"
+
+  - id: no-hardcoded-secrets
+    name: "No Hardcoded Secrets"
+    pattern: "(api[_-]?key|secret|password|token)\\s*[:=]\\s*[\"'][^\"']{8,}[\"']"
+    languages: ["*"]
+    severity: critical
+    category: security
+    message: "Hardcoded secret detected"
+    suggestion: "Move secrets to environment variables or secret manager"
+
+  - id: no-eval
+    name: "No eval() Usage"
+    pattern: "\\beval\\s*\\("
+    languages: ["javascript", "typescript"]
+    severity: high
+    category: security
+    message: "eval() is dangerous and can execute arbitrary code"
+    suggestion: "Use JSON.parse(), Function constructor, or safer alternatives"
+
+  # Bug Prevention Rules
+  - id: no-async-in-loop
+    name: "No Sequential Await in Loop"
+    pattern: "for\\s*\\([^)]*\\)\\s*\\{[^}]*await\\s+"
+    languages: ["typescript", "javascript"]
+    severity: medium
+    category: performance
+    message: "Sequential await in loop - consider Promise.all() for parallel execution"
+    suggestion: "Use Promise.all() or for-await-of for parallel async operations"
+
+  - id: missing-error-handling
+    name: "Missing Error Handling"
+    pattern: "\\.then\\([^)]*\\)\\s*(?!\\.catch)"
+    languages: ["typescript", "javascript"]
+    severity: medium
+    category: bug
+    message: "Promise missing .catch() handler"
+    suggestion: "Add .catch() or use try/catch with async/await"
+
+  - id: console-log-production
+    name: "Console.log in Production Code"
+    pattern: "console\\.(log|debug|info)\\("
+    languages: ["typescript", "javascript"]
+    severity: low
+    category: style
+    message: "Console logging found - consider removing or using a logger"
+    suggestion: "Use a proper logging library (winston, pino) with log levels"
+
+  # Style Rules
+  - id: prefer-const
+    name: "Prefer const over let"
+    pattern: "\\blet\\s+(\\w+)\\s*="
+    languages: ["typescript", "javascript"]
+    severity: info
+    category: style
+    message: "Variable never reassigned - use const"
+    suggestion: "Change 'let' to 'const' for immutable bindings"
+
+  - id: no-any-type
+    name: "No 'any' Type"
+    pattern: ":\\s*any\\b"
+    languages: ["typescript"]
+    severity: medium
+    category: maintainability
+    message: "Avoid 'any' type - use specific types or 'unknown'"
+    suggestion: "Replace 'any' with a specific interface, type, or 'unknown'"
+
+  # Performance Rules
+  - id: n-plus-one-query
+    name: "Potential N+1 Query"
+    pattern: "for\\s*\\([^)]*\\)\\s*\\{[^}]*(find|get|query|select)\\s*\\("
+    languages: ["typescript", "javascript", "python", "go"]
+    severity: high
+    category: performance
+    message: "Database query inside loop - potential N+1 problem"
+    suggestion: "Batch queries or use JOIN/eager loading"
+
+  - id: large-bundle-import
+    name: "Large Library Import"
+    pattern: "import\\s+.*\\s+from\\s+[\"'](lodash|moment|rxjs|axios)[\"']"
+    languages: ["typescript", "javascript"]
+    severity: low
+    category: performance
+    message: "Importing entire library - consider tree-shaking or specific imports"
+    suggestion: "Import specific functions: import { debounce } from 'lodash-es'"
+
+  # Framework-Specific Rules (React)
+  - id: react-missing-key
+    name: "Missing Key Prop in List"
+    pattern: "\\.map\\([^)]*=>\\s*<[^>]+>(?!.*key=)"
+    languages: ["typescript", "javascript"]
+    severity: medium
+    category: bug
+    message: "Array.map() rendering elements without 'key' prop"
+    suggestion: "Add unique 'key' prop to each element in the list"
+
+  - id: react-useeffect-missing-deps
+    name: "useEffect Missing Dependencies"
+    pattern: "useEffect\\([^,]+,\\s*\\[\\s*\\]"
+    languages: ["typescript", "javascript"]
+    severity: medium
+    category: bug
+    message: "useEffect with empty deps but uses external variables"
+    suggestion: "Add all referenced variables to dependency array"

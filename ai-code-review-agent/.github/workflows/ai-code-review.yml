@@ -1,0 +1,104 @@
+name: AI Code Review
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+  pull_request_review:
+    types: [submitted]
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: 'PR number to review'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  pull_requests: write
+  issues: write
+
+jobs:
+  review:
+    name: AI Code Review
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+        working-directory: ./ai-code-review-agent
+
+      - name: Build project
+        run: npm run build
+        working-directory: ./ai-code-review-agent
+
+      - name: Run AI Code Review
+        id: review
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GITHUB_OWNER: ${{ github.repository_owner }}
+          GITHUB_REPO: ${{ github.event.repository.name }}
+          PR_NUMBER: ${{ github.event.pull_request.number || github.event.inputs.pr_number }}
+        run: |
+          node dist/index.js github-action
+
+      - name: Comment on PR
+        if: github.event_name == 'pull_request' || github.event_name == 'pull_request_review'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { data: comments } = await github.rest.issues.listComments({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.payload.pull_request.number,
+            });
+
+            // Find existing AI review comment
+            const botComment = comments.find(c =>
+              c.user.type === 'Bot' &&
+              c.body.includes('🤖 AI Code Review')
+            );
+
+            const summary = require('fs').readFileSync('ai-code-review-agent/review-summary.md', 'utf-8');
+
+            if (botComment) {
+              await github.rest.issues.updateComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                comment_id: botComment.id,
+                body: summary
+              });
+            } else {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: context.payload.pull_request.number,
+                body: summary
+              });
+            }
+
+      - name: Upload review artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ai-code-review-report
+          path: |
+            ai-code-review-agent/review-*.md
+            ai-code-review-agent/review-*.json
+          retention-days: 30
+
+      - name: Check for critical findings
+        if: steps.review.outputs.has_critical == 'true' || steps.review.outputs.has_high == 'true'
+        run: |
+          echo "⚠️ Critical or high-severity findings detected"
+          exit 1
