@@ -1,0 +1,17 @@
+
+> ai-code-review-frontend@2.0.0 dev
+> vite
+
+
+  VITE v5.4.21  ready in 354 ms
+
+  ➜  Local:   http://localhost:5173/
+  ➜  Network: use --host to expose
+9:06:32 PM [vite] page reload src/types/index.ts
+9:08:14 PM [vite] hmr update /src/components/CredentialsForm.tsx, /src/index.css
+9:08:49 PM [vite] hmr update /src/App.tsx, /src/index.css, /src/components/Layout.tsx, /src/components/CredentialsForm.tsx, /src/components/ReviewForm.tsx
+9:09:23 PM [vite] hmr update /src/components/ReviewForm.tsx, /src/index.css
+9:14:58 PM [vite] page reload src/types/index.ts
+9:15:56 PM [vite] hmr update /src/components/CredentialsForm.tsx, /src/index.css
+9:17:17 PM [vite] hmr update /src/components/CredentialsForm.tsx, /src/index.css
+9:17:54 PM [vite] hmr update /src/components/CredentialsForm.tsx, /src/index.css

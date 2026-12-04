@@ -1,234 +1,347 @@
 # AI Code Review Agent
 
-A multi-agent AI-powered code review system that automatically analyzes pull requests, detects bugs, suggests improvements, and generates human-readable review summaries.
-
-## Features
-
-- **Multi-Agent Architecture** - Specialized agents for context analysis, bug hunting, style enforcement, performance optimization, and synthesis
-- **GitHub Integration** - Runs as a GitHub Action on every PR
-- **Configurable** - Custom rules, severity thresholds, and agent enable/disable
-- **Token Efficient** - Smart context window management with incremental analysis
-- **Learning Mode** - Adapts to your team's patterns over time
+A production-ready, multi-agent AI-powered code review system for GitHub pull requests. Built with TypeScript, React, Node.js, and Anthropic's Claude.
 
 ## Architecture
 
 ```
-┌─────────────────┐
-│   PR Opened     │
-└────────┬────────┘
-         │
-         ▼
-┌─────────────────┐
-│  Fetch PR Data  │
-└────────┬────────┘
-         │
-         ▼
-┌─────────────────┐
-│  Context Agent  │◄── Repository structure & conventions
-└────────┬────────┘
-         │
-         ▼
-┌─────────────────────────────────────┐
-│     Parallel File Analysis          │
-├─────────┬─────────┬────────┬────────┤
-│  Bug    │ Style   │ Perf   │ (Other)│
-│ Hunter  │ Agent   │ Agent  │ Agents │
-└────┬────┴────┬────┴────┬────┴────┬───┘
-     │         │         │         │
-     ▼         ▼         ▼         ▼
-┌─────────────────────────────────────┐
-│      Synthesizer Agent              │
-│  Deduplicate • Prioritize • Summarize│
-└────────────────┬────────────────────┘
-                 │
-                 ▼
-┌─────────────────────────────────────┐
-│     Post Review Comment             │
-└─────────────────────────────────────┘
+┌─────────────────────────────────────────────────────────────────┐
+│                        Frontend (React + Vite)                   │
+│  ┌─────────────┐  ┌─────────────┐  ┌─────────────────────────┐  │
+│  │ Credentials │  │ Review Form │  │ Results Dashboard       │  │
+│  │ Form        │  │             │  │ - Search & Filter       │  │
+│  │             │  │             │  │ - File Grouping         │  │
+│  │             │  │             │  │ - Diff View             │  │
+│  └─────────────┘  └─────────────┘  └─────────────────────────┘  │
+└─────────────────────────────────────────────────────────────────┘
+                              │
+                    HTTP/REST API (Proxy via Vite)
+                              │
+┌─────────────────────────────────────────────────────────────────┐
+│                       Backend (Express + TypeScript)             │
+│  ┌─────────────┐  ┌─────────────┐  ┌─────────────────────────┐  │
+│  │ Review API  │  │ Webhook API │  │ Health & Docs           │  │
+│  │ POST /review│  │ POST /webhook│  │ GET /health             │  │
+│  │ GET /review │  │             │  │ GET /docs (Swagger)     │  │
+│  └─────────────┘  └─────────────┘  └─────────────────────────┘  │
+│                              │                                   │
+│  ┌─────────────────────────────────────────────────────────────┐ │
+│  │                    Review Service                            │ │
+│  │  ┌──────────┐ ┌──────────┐ ┌────────┐ ┌────────────────┐   │ │
+│  │  │ Context  │ │ Bug      │ │ Style  │ │ Performance    │   │ │
+│  │  │ Agent    │ │ Hunter   │ │ Agent  │ │ Agent          │   │ │
+│  │  └──────────┘ └──────────┘ └────────┘ └────────────────┘   │ │
+│  │                              │                               │ │
+│  │  ┌──────────────────────────────────────────────────────┐   │ │
+│  │  │                   Synthesizer Agent                   │   │ │
+│  │  └──────────────────────────────────────────────────────┘   │ │
+│  └─────────────────────────────────────────────────────────────┘ │
+│                              │                                   │
+│  ┌──────────┐  ┌──────────┐  ┌──────────┐  ┌──────────────┐    │
+│  │ GitHub   │  │ Anthropic│  │ PostgreSQL│ │ Redis Cache  │    │
+│  │ Service  │  │ Service  │  │ (Persist) │  │ (Cache)      │    │
+│  └──────────┘  └──────────┘  └──────────┘  └──────────────┘    │
+└─────────────────────────────────────────────────────────────────┘
 ```
 
-## Agents
+## Features
 
-| Agent | Purpose | Severity Focus |
-|-------|---------|----------------|
-| **Context Agent** | Understands repo structure, conventions, PR intent | N/A (metadata only) |
-| **Bug Hunter** | Correctness bugs, security vulns, runtime errors | Critical → High |
-| **Style Agent** | Formatting, naming, architectural patterns | Low → Info |
-| **Performance Agent** | Complexity, DB, memory, network, bundle size | High → Medium |
-| **Synthesizer** | Deduplicates, prioritizes, generates summary | All |
+### Multi-Agent Review System
+- **Context Agent** - Understands repository structure, conventions, and PR intent
+- **Bug Hunter Agent** - Finds correctness bugs, security vulnerabilities, runtime errors
+- **Style Agent** - Enforces code style, naming conventions, architectural patterns
+- **Performance Agent** - Identifies performance issues, complexity, memory leaks
+- **Synthesizer Agent** - Deduplicates, prioritizes, and generates executive summary
+
+### Production-Ready Backend
+- **Express.js** with TypeScript, strict mode
+- **Input validation** with Zod schemas
+- **Rate limiting** and security headers (Helmet)
+- **PostgreSQL** persistence for review history
+- **Redis** caching for repeated reviews
+- **GitHub webhook** support for auto-review
+- **OpenAPI/Swagger** documentation
+- **Docker** multi-stage builds
+- **Comprehensive tests** with Vitest
+
+### Modern Frontend
+- **React 18** with TypeScript and Vite
+- **Tailwind CSS** with dark mode
+- **React Query** for server state management
+- **React Hook Form** with Zod validation
+- **Zustand** for auth state persistence
+- **Component library** (Button, Input, Card, Badge)
+- **Accessible** (ARIA, keyboard navigation)
+- **Responsive** design
+
+### DevOps
+- **GitHub Actions** CI/CD pipeline
+- **Docker Compose** for local development
+- **Multi-stage Dockerfiles** for production
+- **ESLint + Prettier** for code quality
+- **TypeScript strict mode** throughout
 
 ## Quick Start
 
-### 1. Install
+### Prerequisites
+- Node.js 20+
+- PostgreSQL 16+ (optional, for persistence)
+- Redis 7+ (optional, for caching)
+- GitHub Personal Access Token with `repo` scope
+- Anthropic API Key
+
+### Local Development
 
 ```bash
+# Clone and install
+git clone <repo>
+cd ai-code-review-agent
+
+# Backend
+cd backend
+cp .env.example .env
+# Edit .env with your credentials
 npm install
-npm run build
+npm run dev
+
+# Frontend (in new terminal)
+cd frontend
+npm install
+npm run dev
 ```
 
-### 2. Configure
+Visit `http://localhost:5173` for the frontend, API at `http://localhost:3002`.
 
-Create `.ai-review.yml`:
-
-```yaml
-github:
-  token: ${GITHUB_TOKEN}
-  owner: ${GITHUB_OWNER}
-  repo: ${GITHUB_REPO}
-
-anthropic:
-  apiKey: ${ANTHROPIC_API_KEY}
-  model: claude-sonnet-4
-  maxTokens: 4096
-
-review:
-  maxFilesPerRun: 20
-  maxTokensPerFile: 8000
-  enableLearning: false
-
-agents:
-  context: { enabled: true }
-  bugHunter: { enabled: true, severity: medium }
-  style: { enabled: true }
-  performance: { enabled: true }
-  synthesizer: { enabled: true }
-```
-
-### 3. Run Locally
+### Docker (Recommended)
 
 ```bash
-# Review a PR
-npm start review 123
+# Copy and configure environment
+cp backend/.env.example backend/.env
+# Edit backend/.env with your values
 
-# Output as JSON
-npm start review 123 --format json
+# Start all services
+docker compose up -d --build
 
-# Save to file
-npm start review 123 --output review.md
-```
-
-### 4. GitHub Action
-
-Add to `.github/workflows/ai-code-review.yml`:
-
-```yaml
-name: AI Code Review
-on:
-  pull_request:
-    types: [opened, synchronize, reopened]
-
-jobs:
-  review:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-      - run: npm ci
-      - run: npm run build
-      - run: node dist/index.js github-action
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          GITHUB_OWNER: ${{ github.repository_owner }}
-          GITHUB_REPO: ${{ github.event.repository.name }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
+# Frontend: http://localhost
+# Backend API: http://localhost:3002
+# API Docs: http://localhost:3002/api/docs
 ```
 
 ## Configuration
 
-### Environment Variables
+### Backend Environment Variables
 
-| Variable | Description | Required |
-|----------|-------------|----------|
-| `GITHUB_TOKEN` | GitHub token with repo access | Yes |
-| `ANTHROPIC_API_KEY` | Anthropic API key | Yes |
-| `GITHUB_OWNER` | Repository owner | Yes |
-| `GITHUB_REPO` | Repository name | Yes |
-| `PR_NUMBER` | PR number (for GitHub Action) | In Action |
-| `ANTHROPIC_MODEL` | Model to use (default: claude-sonnet-4) | No |
-| `REVIEW_MAX_FILES` | Max files per run (default: 20) | No |
-| `AGENT_BUG_HUNTER_SEVERITY` | Min severity (low/medium/high) | No |
+| Variable | Required | Default | Description |
+|----------|----------|---------|-------------|
+| `PORT` | No | 3002 | Server port |
+| `NODE_ENV` | No | development | Environment |
+| `DATABASE_URL` | No | - | PostgreSQL connection string |
+| `REDIS_URL` | No | - | Redis connection string |
+| `GITHUB_WEBHOOK_SECRET` | No | - | GitHub webhook secret |
+| `RATE_LIMIT_WINDOW_MS` | No | 900000 | Rate limit window |
+| `RATE_LIMIT_MAX_REQUESTS` | No | 100 | Max requests per window |
+| `CORS_ORIGIN` | No | http://localhost:5173 | CORS origin |
+| `DEFAULT_MODEL` | No | claude-3-5-sonnet-20241022 | Claude model |
+| `MAX_TOKENS` | No | 4096 | Max tokens per request |
 
-### Custom Rules
+### Frontend Proxy
 
-Create `.ai-review-rules.yml`:
+The frontend proxies `/api/*` requests to the backend. Configure in `vite.config.ts`:
 
-```yaml
-rules:
-  - id: no-console-log
-    pattern: console\.log
-    message: "Remove console.log before committing"
-    severity: low
-    category: style
-
-  - id: no-sql-concat
-    pattern: "SELECT.*\\+.*"
-    message: "Potential SQL injection - use parameterized queries"
-    severity: critical
-    category: security
+```typescript
+server: {
+  proxy: {
+    '/api': {
+      target: 'http://localhost:3002',
+      changeOrigin: true,
+    },
+  },
+}
 ```
 
-## Output Formats
+## API Reference
 
-### Markdown (Default)
-Human-readable report with findings grouped by file.
+### Review a Pull Request
 
-### JSON
-Machine-readable for CI/CD integration.
+```bash
+POST /api/review
+Content-Type: application/json
 
-### GitHub Action
-Optimized for PR comments with emoji severity indicators.
+{
+  "prNumber": 42,
+  "githubToken": "ghp_xxx",
+  "anthropicKey": "sk-ant-xxx",
+  "githubOwner": "octocat",
+  "githubRepo": "Hello-World",
+  "model": "claude-3-5-sonnet-20241022",
+  "maxTokens": 4096
+}
+```
 
-## Example Output
+Response:
+```json
+{
+  "prNumber": 42,
+  "timestamp": "2024-01-15T10:30:00.000Z",
+  "summary": "Review of PR #42 — found 5 issues across 3 files.",
+  "findings": [
+    {
+      "id": "finding-1",
+      "file": "src/utils.ts",
+      "line": 42,
+      "severity": "high",
+      "category": "security",
+      "title": "Potential SQL Injection",
+      "description": "User input directly concatenated into query string...",
+      "suggestion": "Use parameterized queries",
+      "codeSnippet": "const query = \"SELECT * FROM users WHERE id = \" + userId",
+      "confidence": 0.95,
+      "ruleId": "sql-injection"
+    }
+  ],
+  "stats": {
+    "totalFindings": 5,
+    "bySeverity": { "critical": 0, "high": 1, "medium": 2, "low": 2, "info": 0 },
+    "byCategory": { "bug": 2, "security": 1, "performance": 1, "style": 1 },
+    "filesReviewed": 3,
+    "tokensUsed": 12543,
+    "durationMs": 45230
+  }
+}
+```
+
+### Health Check
+
+```bash
+GET /api/health
+GET /api/health/ready
+```
+
+### API Documentation
+
+Swagger UI available at `/api/docs`
+
+## GitHub Webhook Setup
+
+1. Configure `GITHUB_WEBHOOK_SECRET` in backend
+2. Add webhook in GitHub repo settings:
+   - Payload URL: `https://your-domain/api/webhook/github`
+   - Content type: `application/json`
+   - Secret: Same as `GITHUB_WEBHOOK_SECRET`
+   - Events: Pull requests (opened, synchronize, reopened)
+
+## Project Structure
 
 ```
-## 🤖 AI Code Review for PR #42
-
-⚠️ **3 high-severity issues** found across 5 files. Review recommended before merging.
-
-### 📊 Summary
-| Severity | Count |
-|----------|-------|
-| 🔴 Critical | 0 |
-| 🟠 High | 3 |
-| 🟡 Medium | 7 |
-| 🟢 Low | 12 |
-| 🔵 Info | 4 |
-
-### 🔍 Top Findings
-- 🟠 **Potential SQL Injection** in `src/db/users.ts` (line 42)
-  User input directly concatenated into query string...
-- 🟠 **Unhandled Promise Rejection** in `src/api/handlers.ts` (line 18)
-  Async function missing try/catch...
-- 🟡 **O(n²) Loop Detected** in `src/utils/helpers.ts` (line 87)
-  Nested loop over same array...
+ai-code-review-agent/
+├── backend/
+│   ├── src/
+│   │   ├── config/         # Configuration (Zod validated)
+│   │   ├── db/             # PostgreSQL pool & queries
+│   │   ├── docs/           # OpenAPI spec
+│   │   ├── middleware/     # Validation, error handling
+│   │   ├── routes/         # API routes
+│   │   ├── services/       # GitHub, Anthropic, Redis, Review
+│   │   ├── types/          # TypeScript types
+│   │   ├── tests/          # Unit tests
+│   │   └── index.ts        # App entry point
+│   ├── package.json
+│   ├── tsconfig.json
+│   ├── Dockerfile
+│   └── .env.example
+├── frontend/
+│   ├── src/
+│   │   ├── components/     # React components
+│   │   │   ├── ui/         # Reusable UI components
+│   │   ├── services/       # API client
+│   │   ├── store/          # Zustand stores
+│   │   ├── types/          # TypeScript types
+│   │   ├── tests/          # Component tests
+│   │   ├── App.tsx
+│   │   └── main.tsx
+│   ├── package.json
+│   ├── tsconfig.json
+│   ├── vite.config.ts
+│   ├── tailwind.config.js
+│   ├── Dockerfile
+│   └── nginx.conf
+├── docker-compose.yml
+├── .github/workflows/ci.yml
+└── README.md
 ```
 
 ## Development
 
+### Running Tests
+
 ```bash
-# Run tests
-npm test
+# Backend
+cd backend && npm run test
 
-# Watch mode
-npm run test:watch
-
-# Lint
-npm run lint
-
-# Format
-npm run format
+# Frontend
+cd frontend && npm run test
 ```
 
-## Cost Management
+### Linting
 
-- **Token Budgeting**: Each agent has a max token limit per file
-- **Incremental Analysis**: Only reviews changed files
-- **Model Selection**: Choose Haiku for speed/cost, Sonnet for balance, Opus for depth
-- **Caching**: Repository context cached between runs
+```bash
+# Backend
+cd backend && npm run lint
+
+# Frontend
+cd frontend && npm run lint
+```
+
+### Type Checking
+
+```bash
+# Backend
+cd backend && npx tsc --noEmit
+
+# Frontend
+cd frontend && npx tsc --noEmit
+```
+
+## Deployment
+
+### Production Checklist
+
+- [ ] Set `NODE_ENV=production`
+- [ ] Configure `DATABASE_URL` (managed PostgreSQL recommended)
+- [ ] Configure `REDIS_URL` (managed Redis recommended)
+- [ ] Set `GITHUB_WEBHOOK_SECRET`
+- [ ] Use strong `CORS_ORIGIN` (your domain)
+- [ ] Enable HTTPS (reverse proxy: nginx, Cloudflare, ALB)
+- [ ] Set up monitoring (logs, metrics, alerts)
+- [ ] Configure backup for PostgreSQL
+
+### Deploy to Fly.io
+
+```bash
+fly launch --dockerfile backend/Dockerfile --name ai-review-backend
+fly launch --dockerfile frontend/Dockerfile --name ai-review-frontend
+```
+
+### Deploy to Railway
+
+```bash
+railway login
+railway init
+railway up
+```
 
 ## License
 
-MIT © Abdul Basit
+MIT License - see LICENSE file for details.
+
+## Contributing
+
+1. Fork the repository
+2. Create a feature branch
+3. Make your changes
+4. Run tests and linting
+5. Submit a pull request
+
+---
+
+Built with ❤️ using TypeScript, React, Node.js, and Anthropic's Claude.

@@ -1,0 +1,25 @@
+github:
+  token: ${GITHUB_TOKEN}
+  owner: ${GITHUB_OWNER}
+  repo: ${GITHUB_REPO}
+anthropic:
+  apiKey: ${ANTHROPIC_API_KEY}
+  model: claude-sonnet-4
+  maxTokens: 4096
+review:
+  maxFilesPerRun: 20
+  maxTokensPerFile: 8000
+  enableLearning: false
+  customRulesPath: .ai-review-rules.yml
+agents:
+  context:
+    enabled: true
+  bugHunter:
+    enabled: true
+    severity: medium
+  style:
+    enabled: true
+  performance:
+    enabled: true
+  synthesizer:
+    enabled: true
